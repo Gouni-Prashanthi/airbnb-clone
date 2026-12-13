@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from "react";
 
+const API_URL = import.meta.env.VITE_API_URL?.replace(/\/$/, "");
+
 function HostDashboard() {
   const [properties, setProperties] = useState([]);
   const [name, setName] = useState("");
@@ -12,9 +14,19 @@ function HostDashboard() {
   const token = localStorage.getItem("token");
 
   const fetchProperties = async () => {
+    if (!token) {
+      window.location.href = "/login";
+      return;
+    }
+
+    if (!API_URL) {
+      alert("Backend URL is missing. Check Vercel environment variables.");
+      return;
+    }
+
     try {
       const response = await fetch(
-        "http://localhost:5000/api/host/my-properties",
+        `${API_URL}/api/host/my-properties`,
         {
           headers: {
             Authorization: `Bearer ${token}`
@@ -24,13 +36,14 @@ function HostDashboard() {
 
       const data = await response.json();
 
-      if (response.ok) {
-        setProperties(data);
-      } else {
-        alert(data.message || "Unable to load properties.");
+      if (!response.ok) {
+        throw new Error(data.message || "Unable to load properties.");
       }
+
+      setProperties(Array.isArray(data) ? data : data.properties || []);
+
     } catch (error) {
-      alert("Unable to connect to server.");
+      alert(error.message || "Unable to connect to server.");
     }
   };
 
@@ -47,26 +60,28 @@ function HostDashboard() {
       return;
     }
 
+    if (!API_URL) {
+      alert("Backend URL is missing.");
+      return;
+    }
+
     try {
       setLoading(true);
 
-      const response = await fetch(
-        "http://localhost:5000/api/host/add",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`
-          },
-          body: JSON.stringify({
-            name,
-            location,
-            price: Number(price),
-            description,
-            image
-          })
-        }
-      );
+      const response = await fetch(`${API_URL}/api/host/add`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          name,
+          location,
+          price: Number(price),
+          description,
+          image
+        })
+      });
 
       const data = await response.json();
 
@@ -82,10 +97,10 @@ function HostDashboard() {
       setDescription("");
       setImage("");
 
-      fetchProperties();
+      await fetchProperties();
 
     } catch (error) {
-      alert(error.message);
+      alert(error.message || "Unable to connect to server.");
     } finally {
       setLoading(false);
     }
@@ -98,7 +113,7 @@ function HostDashboard() {
 
     try {
       const response = await fetch(
-        `http://localhost:5000/api/host/delete/${id}`,
+        `${API_URL}/api/host/delete/${id}`,
         {
           method: "DELETE",
           headers: {
@@ -114,10 +129,10 @@ function HostDashboard() {
       }
 
       alert("Property deleted successfully!");
-      fetchProperties();
+      await fetchProperties();
 
     } catch (error) {
-      alert(error.message);
+      alert(error.message || "Unable to connect to server.");
     }
   };
 
@@ -187,7 +202,10 @@ function HostDashboard() {
                 <img
                   src={property.image}
                   alt={property.name}
-                  style={{ width: "200px", borderRadius: "10px" }}
+                  style={{
+                    width: "200px",
+                    borderRadius: "10px"
+                  }}
                 />
               )}
 
