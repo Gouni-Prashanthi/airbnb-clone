@@ -37,9 +37,7 @@ function Signup() {
       setEmail("");
       setPassword("");
 
-      setTimeout(() => {
-        navigate("/login");
-      }, 1500);
+      setTimeout(() => navigate("/login"), 1500);
 
     } catch (error) {
       console.error("Signup error:", error);
@@ -53,156 +51,116 @@ function Signup() {
   };
 
   return (
-    <>
-      <style>{`
-        .signup-container {
-          min-height: 85vh;
-          display: flex;
-          justify-content: center;
-          align-items: center;
-          padding: 35px 15px;
-          background: linear-gradient(135deg, #fff0f2, #ffe1e8, #fff5f5);
-          font-family: Arial, sans-serif;
-        }
+    <div style={{
+      minHeight: "80vh",
+      backgroundColor: "white",
+      display: "flex",
+      justifyContent: "center",
+      alignItems: "center",
+      padding: "30px 15px"
+    }}>
+      <div style={{
+        width: "100%",
+        maxWidth: "380px",
+        textAlign: "center",
+        padding: "25px"
+      }}>
 
-        .signup-card {
-          width: 100%;
-          max-width: 420px;
-          background: white;
-          padding: 35px;
-          border-radius: 20px;
-          box-shadow: 0 12px 35px rgba(180, 50, 80, 0.15);
-          text-align: center;
-        }
+        <h1 style={{
+          color: "black",
+          fontSize: "30px",
+          marginBottom: "10px"
+        }}>
+          Welcome to Airbnb Clone
+        </h1>
 
-        .signup-card h2 {
-          color: #ff385c;
-          font-size: 29px;
-          margin-bottom: 10px;
-        }
+        <h2 style={{ color: "black", marginBottom: "25px" }}>
+          Create Your Account
+        </h2>
 
-        .signup-subtitle {
-          color: #777;
-          margin-bottom: 25px;
-        }
+        <form onSubmit={handleSignup}>
+          <input
+            type="text"
+            placeholder="Enter your name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            required
+            style={inputStyle}
+          />
 
-        .signup-card input {
-          width: 100%;
-          box-sizing: border-box;
-          padding: 14px;
-          margin-bottom: 17px;
-          border: 1px solid #ddd;
-          border-radius: 10px;
-          font-size: 15px;
-          outline: none;
-          transition: 0.3s;
-        }
+          <input
+            type="email"
+            placeholder="Enter your email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+            style={inputStyle}
+          />
 
-        .signup-card input:focus {
-          border-color: #ff385c;
-          box-shadow: 0 0 6px rgba(255, 56, 92, 0.2);
-        }
+          <input
+            type="password"
+            placeholder="Enter your password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+            style={inputStyle}
+          />
 
-        .signup-card button {
-          width: 100%;
-          padding: 14px;
-          background: linear-gradient(135deg, #ff385c, #e31c5f);
-          color: white;
-          border: none;
-          border-radius: 10px;
-          font-size: 17px;
-          font-weight: bold;
-          cursor: pointer;
-          transition: 0.3s;
-        }
+          <button
+            type="submit"
+            disabled={loading}
+            style={pinkButton}
+          >
+            {loading ? "Creating Account..." : "Sign Up"}
+          </button>
+        </form>
 
-        .signup-card button:hover {
-          background: #d91b50;
-          transform: translateY(-2px);
-        }
-
-        .signup-card button:disabled {
-          opacity: 0.6;
-          cursor: not-allowed;
-        }
-
-        .signup-message {
-          margin-top: 18px;
-          color: #198754;
-          font-weight: bold;
-        }
-
-        .signup-login {
-          margin-top: 22px;
-          color: #666;
-        }
-
-        .signup-login a {
-          color: #ff385c;
-          font-weight: bold;
-          text-decoration: none;
-        }
-
-        .signup-login a:hover {
-          text-decoration: underline;
-        }
-
-        @media (max-width: 480px) {
-          .signup-card {
-            padding: 25px 20px;
-          }
-        }
-      `}</style>
-
-      <div className="signup-container">
-        <div className="signup-card">
-          <h2>Create Your Account</h2>
-          <p className="signup-subtitle">
-            Join us and discover beautiful places!
+        {message && (
+          <p style={{ color: "green", marginTop: "15px" }}>
+            {message}
           </p>
+        )}
 
-          <form onSubmit={handleSignup}>
-            <input
-              type="text"
-              placeholder="Enter your name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              required
-            />
+        <p style={{ color: "black", marginTop: "22px" }}>
+          Already have an account?
+        </p>
 
-            <input
-              type="email"
-              placeholder="Enter your email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-            />
+        <Link to="/login" style={blueLink}>
+          Login
+        </Link>
 
-            <input
-              type="password"
-              placeholder="Enter your password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
-
-            <button type="submit" disabled={loading}>
-              {loading ? "Creating Account..." : "Sign Up"}
-            </button>
-          </form>
-
-          {message && (
-            <p className="signup-message">{message}</p>
-          )}
-
-          <p className="signup-login">
-            Already have an account?{" "}
-            <Link to="/login">Login</Link>
-          </p>
-        </div>
       </div>
-    </>
+    </div>
   );
 }
+
+const inputStyle = {
+  width: "100%",
+  boxSizing: "border-box",
+  padding: "13px",
+  marginBottom: "16px",
+  border: "1px solid #ccc",
+  borderRadius: "7px",
+  fontSize: "15px"
+};
+
+const pinkButton = {
+  width: "100%",
+  padding: "14px",
+  backgroundColor: "#ff385c",
+  color: "white",
+  border: "none",
+  borderRadius: "7px",
+  fontSize: "17px",
+  cursor: "pointer"
+};
+
+const blueLink = {
+  display: "inline-block",
+  marginTop: "8px",
+  color: "blue",
+  textDecoration: "none",
+  fontWeight: "bold"
+};
 
 export default Signup;
