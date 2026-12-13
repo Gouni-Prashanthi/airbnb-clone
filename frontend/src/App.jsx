@@ -222,7 +222,7 @@ function PropertyDetails() {
   const fetchReviews = async () => {
     try {
       const response = await fetch(
-        `http://localhost:5000/api/reviews/${encodeURIComponent(property.name)}`
+        `${import.meta.env.VITE_API_URL}/api/reviews/${encodeURIComponent(property.name)}`
       );
 
       const data = await response.json();
