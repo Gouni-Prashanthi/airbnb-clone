@@ -1,16 +1,21 @@
 import React, { useState } from "react";
 import axios from "axios";
+import { Link } from "react-router-dom";
 
 function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState("");
 
   const handleLogin = async (e) => {
     e.preventDefault();
+    setLoading(true);
+    setMessage("");
 
     try {
       const response = await axios.post(
-        "http://localhost:5000/api/auth/login",
+        `${import.meta.env.VITE_API_URL}/api/auth/login`,
         { email, password }
       );
 
@@ -19,7 +24,7 @@ function Login() {
       localStorage.setItem("token", response.data.token);
       localStorage.setItem("user", JSON.stringify(user));
 
-      alert("Login successful! Welcome " + user.name);
+      setMessage("Login successful! Welcome " + user.name);
 
       if (user.role === "admin") {
         window.location.href = "/admin";
@@ -28,10 +33,13 @@ function Login() {
       }
 
     } catch (error) {
-      alert(
+      console.error("Login error:", error);
+      setMessage(
         error.response?.data?.message ||
         "Login failed. Please try again."
       );
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -56,9 +64,15 @@ function Login() {
           required
         />
 
-        <button type="submit">Login</button>
+        <button type="submit" disabled={loading}>
+          {loading ? "Logging in..." : "Login"}
+        </button>
 
-        <p>Don't have an account? Sign up</p>
+        {message && <p>{message}</p>}
+
+        <p>
+          Don't have an account? <Link to="/signup">Sign up</Link>
+        </p>
       </form>
     </div>
   );
