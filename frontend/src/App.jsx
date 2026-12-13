@@ -14,6 +14,8 @@ import "./App.css";
 import PropertyMap from "./PropertyMap";
 import HostDashboard from "./HostDashboard";
 
+const API_URL = import.meta.env.VITE_API_URL;
+
 function Home() {
   const user = JSON.parse(localStorage.getItem("user") || "null");
 
@@ -125,6 +127,7 @@ function Home() {
       <header className="hero">
         <h1>Find your perfect stay</h1>
         <p>Discover beautiful places around the world.</p>
+
         <button
           className="explore"
           onClick={() => {
@@ -142,16 +145,13 @@ function Home() {
         <h2>Popular homes</h2>
 
         {searchClicked && (
-          <p>
-            Found {filteredProperties.length} properties
-          </p>
+          <p>Found {filteredProperties.length} properties</p>
         )}
 
         <div className="cards">
           {filteredProperties.map((property) => (
             <div className="card" key={property.id}>
               <img src={property.image} alt={property.name} />
-
               <h3>{property.name}</h3>
               <p>📍 {property.location}</p>
               <p>⭐ {property.rating}</p>
@@ -168,6 +168,7 @@ function Home() {
           <p>No properties found. Try different filters.</p>
         )}
       </section>
+
       <section className="map-section">
         <h2>Explore Property Locations</h2>
         <PropertyMap />
@@ -222,7 +223,7 @@ function PropertyDetails() {
   const fetchReviews = async () => {
     try {
       const response = await fetch(
-        `${import.meta.env.VITE_API_URL}/api/reviews/${encodeURIComponent(property.name)}`
+        `${API_URL}/api/reviews/${encodeURIComponent(property.name)}`
       );
 
       const data = await response.json();
@@ -279,7 +280,7 @@ function PropertyDetails() {
       setBookingLoading(true);
 
       const response = await fetch(
-        "http://localhost:5000/api/bookings/create",
+        `${API_URL}/api/bookings/create`,
         {
           method: "POST",
           headers: {
@@ -330,7 +331,7 @@ function PropertyDetails() {
       setReviewLoading(true);
 
       const response = await fetch(
-        "http://localhost:5000/api/reviews/add",
+        `${API_URL}/api/reviews/add`,
         {
           method: "POST",
           headers: {
@@ -430,14 +431,10 @@ function PropertyDetails() {
       <div className="reviews-section">
         <h2>Customer Reviews ⭐</h2>
 
-        <h3>
-          Average Rating: ⭐ {averageRating} / 5
-        </h3>
-
+        <h3>Average Rating: ⭐ {averageRating} / 5</h3>
         <p>{reviews.length} Reviews</p>
 
         <h3>Write Your Review</h3>
-
         <label>Select Rating</label>
 
         <select
@@ -503,7 +500,7 @@ function MyBookings() {
 
       try {
         const response = await fetch(
-          "http://localhost:5000/api/bookings/my-bookings",
+          `${API_URL}/api/bookings/my-bookings`,
           {
             headers: {
               Authorization: `Bearer ${token}`
