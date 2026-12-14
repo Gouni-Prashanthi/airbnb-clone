@@ -38,7 +38,6 @@ function Signup() {
       setPassword("");
 
       setTimeout(() => navigate("/login"), 1500);
-
     } catch (error) {
       console.error("Signup error:", error);
       setMessage(
@@ -50,31 +49,53 @@ function Signup() {
     }
   };
 
-  return (
-    <div style={{
-      minHeight: "80vh",
-      backgroundColor: "white",
-      display: "flex",
-      justifyContent: "center",
-      alignItems: "center",
-      padding: "30px 15px"
-    }}>
-      <div style={{
-        width: "100%",
-        maxWidth: "380px",
-        textAlign: "center",
-        padding: "25px"
-      }}>
+  const inputStyle = {
+    width: "100%",
+    padding: "13px",
+    marginBottom: "15px",
+    border: "1px solid #cccccc",
+    borderRadius: "6px",
+    fontSize: "16px",
+    boxSizing: "border-box",
+    backgroundColor: "white",
+    color: "black"
+  };
 
-        <h1 style={{
-          color: "black",
-          fontSize: "30px",
-          marginBottom: "10px"
-        }}>
+  return (
+    <div
+      style={{
+        minHeight: "80vh",
+        backgroundColor: "white",
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center",
+        padding: "30px 15px"
+      }}
+    >
+      <div
+        style={{
+          width: "100%",
+          maxWidth: "380px",
+          textAlign: "center"
+        }}
+      >
+        <h1
+          style={{
+            color: "black",
+            fontSize: "30px",
+            marginBottom: "10px"
+          }}
+        >
           Welcome to Airbnb Clone
         </h1>
 
-        <h2 style={{ color: "black", marginBottom: "25px" }}>
+        <h2
+          style={{
+            color: "black",
+            fontSize: "23px",
+            marginBottom: "25px"
+          }}
+        >
           Create Your Account
         </h2>
 
@@ -84,7 +105,6 @@ function Signup() {
             placeholder="Enter your name"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            required
             style={inputStyle}
           />
 
@@ -93,7 +113,6 @@ function Signup() {
             placeholder="Enter your email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            required
             style={inputStyle}
           />
 
@@ -102,16 +121,25 @@ function Signup() {
             placeholder="Enter your password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            required
             style={inputStyle}
           />
 
           <button
             type="submit"
             disabled={loading}
-            style={pinkButton}
+            style={{
+              width: "100%",
+              padding: "13px",
+              backgroundColor: "#ff385c",
+              color: "white",
+              border: "none",
+              borderRadius: "6px",
+              fontSize: "17px",
+              cursor: "pointer",
+              marginTop: "5px"
+            }}
           >
-            {loading ? "Creating Account..." : "Sign Up"}
+            {loading ? "Signing Up..." : "Sign Up"}
           </button>
         </form>
 
@@ -125,42 +153,19 @@ function Signup() {
           Already have an account?
         </p>
 
-        <Link to="/login" style={blueLink}>
+        <Link
+          to="/login"
+          style={{
+            color: "#007bff",
+            textDecoration: "none",
+            fontSize: "16px"
+          }}
+        >
           Login
         </Link>
-
       </div>
     </div>
   );
 }
-
-const inputStyle = {
-  width: "100%",
-  boxSizing: "border-box",
-  padding: "13px",
-  marginBottom: "16px",
-  border: "1px solid #ccc",
-  borderRadius: "7px",
-  fontSize: "15px"
-};
-
-const pinkButton = {
-  width: "100%",
-  padding: "14px",
-  backgroundColor: "#ff385c",
-  color: "white",
-  border: "none",
-  borderRadius: "7px",
-  fontSize: "17px",
-  cursor: "pointer"
-};
-
-const blueLink = {
-  display: "inline-block",
-  marginTop: "8px",
-  color: "blue",
-  textDecoration: "none",
-  fontWeight: "bold"
-};
 
 export default Signup;
