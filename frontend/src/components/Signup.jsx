@@ -38,8 +38,10 @@ function Signup() {
       setPassword("");
 
       setTimeout(() => navigate("/login"), 1500);
+
     } catch (error) {
       console.error("Signup error:", error);
+
       setMessage(
         error.response?.data?.message ||
         "Signup failed. Please try again."
@@ -149,20 +151,31 @@ function Signup() {
           </p>
         )}
 
-        <p style={{ color: "black", marginTop: "22px" }}>
-          Already have an account?
-        </p>
-
-        <Link
-          to="/login"
+        <div
           style={{
-            color: "#007bff",
-            textDecoration: "none",
-            fontSize: "16px"
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+            gap: "5px",
+            marginTop: "22px",
+            whiteSpace: "nowrap"
           }}
         >
-          Login
-        </Link>
+          <span style={{ color: "black" }}>
+            Already have an account?
+          </span>
+
+          <Link
+            to="/login"
+            style={{
+              color: "#410e66",
+              textDecoration: "none",
+              fontSize: "16px"
+            }}
+          >
+            Login
+          </Link>
+        </div>
       </div>
     </div>
   );
