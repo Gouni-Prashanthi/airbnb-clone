@@ -13,10 +13,11 @@ function AdminDashboard() {
   const [error, setError] = useState("");
 
   const token = localStorage.getItem("token");
+  const API_URL = import.meta.env.VITE_API_URL;
 
   const fetchAdminStats = async () => {
     const response = await fetch(
-      "http://localhost:5000/api/bookings/admin-stats",
+      `${API_URL}/api/bookings/admin-stats`,
       {
         headers: {
           Authorization: `Bearer ${token}`
@@ -35,7 +36,7 @@ function AdminDashboard() {
 
   const fetchUsers = async () => {
     const response = await fetch(
-      "http://localhost:5000/api/auth/admin-users",
+      `${API_URL}/api/auth/admin-users`,
       {
         headers: {
           Authorization: `Bearer ${token}`
@@ -75,7 +76,7 @@ function AdminDashboard() {
 
     try {
       const response = await fetch(
-        `http://localhost:5000/api/bookings/delete/${bookingId}`,
+        `${API_URL}/api/bookings/delete/${bookingId}`,
         {
           method: "DELETE",
           headers: {
@@ -103,7 +104,7 @@ function AdminDashboard() {
 
     try {
       const response = await fetch(
-        `http://localhost:5000/api/auth/admin-users/${userId}`,
+      `${API_URL}/api/auth/admin-users/${userId}`,
         {
           method: "DELETE",
           headers: {
