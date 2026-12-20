@@ -16,6 +16,8 @@ import HostDashboard from "./HostDashboard";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
+// HOME PAGE
+
 function Home() {
   const user = JSON.parse(localStorage.getItem("user") || "null");
 
@@ -23,6 +25,21 @@ function Home() {
   const [minPrice, setMinPrice] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
   const [searchClicked, setSearchClicked] = useState(false);
+  const [wishlist, setWishlist] = useState(
+  JSON.parse(localStorage.getItem("wishlist") || "[]")
+);
+  const [showWishlist, setShowWishlist] = useState(false);
+
+  const toggleWishlist = (id) => {
+  const updatedWishlist = wishlist.includes(id)
+    ? wishlist.filter((item) => item !== id)
+    : [...wishlist, id];
+
+  setWishlist(updatedWishlist);
+  localStorage.setItem("wishlist", JSON.stringify(updatedWishlist));
+};
+
+
 
   const properties = [
     {
@@ -63,6 +80,9 @@ function Home() {
 
     return matchesLocation && matchesMin && matchesMax;
   });
+  const displayedProperties = showWishlist
+  ? properties.filter((property) => wishlist.includes(property.id))
+  : filteredProperties;
 
   const handleLogout = () => {
     localStorage.removeItem("token");
@@ -109,6 +129,12 @@ function Home() {
               {" | "}
               <Link to="/my-bookings">My Bookings</Link>
               {" | "}
+              <button onClick={() => setShowWishlist(!showWishlist)}>
+              ❤️ My Wishlist
+              </button>
+              {" | "}
+              <Link to="/profile">👤 My Profile</Link>
+              {" | "}
               <Link to="/host">Host Dashboard</Link>
               <Link to="/admin">Admin</Link>
               {" | "}
@@ -149,20 +175,36 @@ function Home() {
         )}
 
         <div className="cards">
-          {filteredProperties.map((property) => (
-            <div className="card" key={property.id}>
-              <img src={property.image} alt={property.name} />
-              <h3>{property.name}</h3>
-              <p>📍 {property.location}</p>
-              <p>⭐ {property.rating}</p>
-              <h4>₹{property.price} / night</h4>
+  {displayedProperties.map((property) => (
+    <div className="card" key={property.id}>
+      <img src={property.image} alt={property.name} />
 
-              <Link to={`/property/${property.id}`}>
-                <button>View Details</button>
-              </Link>
-            </div>
-          ))}
-        </div>
+      <button
+        type="button"
+        onClick={() => toggleWishlist(property.id)}
+        style={{
+          background: "white",
+          border: "none",
+          cursor: "pointer",
+          fontSize: "24px",
+          padding: "8px"
+        }}
+      >
+        {wishlist.includes(property.id) ? "❤️" : "🤍"}
+      </button>
+
+      <h3>{property.name}</h3>
+      <p>📍 {property.location}</p>
+      <p>⭐ {property.rating}</p>
+      <h4>₹{property.price} / night</h4>
+
+      <Link to={`/property/${property.id}`}>
+        <button type="button">View Details</button>
+      </Link>
+    </div>
+  ))}
+</div>
+
 
         {filteredProperties.length === 0 && (
           <p>No properties found. Try different filters.</p>
@@ -176,6 +218,8 @@ function Home() {
     </div>
   );
 }
+
+// PROPERTY DETAILS PAGE
 
 function PropertyDetails() {
   const { id } = useParams();
@@ -197,7 +241,7 @@ function PropertyDetails() {
       location: "Hyderabad, India",
       price: 4500,
       rating: 4.9,
-      image: "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=900",
+      image: "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1200",
       description: "Enjoy a beautiful luxury villa with comfortable rooms, a swimming pool and a relaxing atmosphere."
     },
     house: {
@@ -205,7 +249,7 @@ function PropertyDetails() {
       location: "Bangalore, India",
       price: 3200,
       rating: 4.8,
-      image: "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=900",
+      image: "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=1200",
       description: "Stay in a modern house with stylish interiors and a peaceful environment."
     },
     home: {
@@ -213,7 +257,7 @@ function PropertyDetails() {
       location: "Goa, India",
       price: 5000,
       rating: 4.9,
-      image: "https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?w=900",
+      image: "https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?w=1200",
       description: "Enjoy a beautiful holiday home in Goa with comfortable accommodation."
     }
   };
@@ -256,6 +300,31 @@ function PropertyDetails() {
     : 0;
 
   const totalPrice = nights > 0 ? nights * property.price : 0;
+
+  const inputStyle = {
+    width: "100%",
+    padding: "13px",
+    marginTop: "8px",
+    border: "1px solid #dddddd",
+    borderRadius: "8px",
+    fontSize: "15px",
+    boxSizing: "border-box",
+    backgroundColor: "white",
+    color: "#222"
+  };
+
+  const pinkButton = {
+    width: "100%",
+    padding: "14px",
+    backgroundColor: "#ff385c",
+    color: "white",
+    border: "none",
+    borderRadius: "9px",
+    fontSize: "17px",
+    fontWeight: "bold",
+    cursor: "pointer",
+    marginTop: "15px"
+  };
 
   const handleBooking = async () => {
     const token = localStorage.getItem("token");
@@ -367,121 +436,245 @@ function PropertyDetails() {
   };
 
   return (
-    <div className="property-details">
-      <h1>{property.name}</h1>
+    <div style={{
+      minHeight: "100vh",
+      backgroundColor: "#f7f7f7",
+      padding: "30px 16px",
+      color: "#222"
+    }}>
+      <div style={{
+        maxWidth: "1000px",
+        margin: "auto"
+      }}>
 
-      <img
-        src={property.image}
-        alt={property.name}
-        style={{
-          width: "100%",
-          maxWidth: "800px",
-          borderRadius: "12px"
-        }}
-      />
+        <Link to="/" style={{
+          color: "#ff385c",
+          textDecoration: "none",
+          fontWeight: "bold"
+        }}>
+          ← Back to Home
+        </Link>
 
-      <h3>📍 {property.location}</h3>
-      <p>⭐ {property.rating}</p>
-      <p>{property.description}</p>
-      <h2>₹{property.price} / night</h2>
+        <h1 style={{
+          fontSize: "32px",
+          marginTop: "22px",
+          marginBottom: "8px"
+        }}>
+          {property.name}
+        </h1>
 
-      <div className="booking-form">
-        <h2>Book Your Stay</h2>
+        <div style={{
+          display: "flex",
+          flexWrap: "wrap",
+          gap: "15px",
+          marginBottom: "20px",
+          color: "#555"
+        }}>
+          <span>📍 {property.location}</span>
+          <span>⭐ {property.rating} Guest Rating</span>
+        </div>
 
-        <label>Check-in Date</label>
-        <input
-          type="date"
-          min={today}
-          value={checkIn}
-          onChange={(e) => setCheckIn(e.target.value)}
+        <img
+          src={property.image}
+          alt={property.name}
+          style={{
+            width: "100%",
+            height: "420px",
+            objectFit: "cover",
+            borderRadius: "16px",
+            display: "block"
+          }}
         />
 
-        <label>Check-out Date</label>
-        <input
-          type="date"
-          min={checkIn || today}
-          value={checkOut}
-          onChange={(e) => setCheckOut(e.target.value)}
-        />
+        <div style={{
+          backgroundColor: "white",
+          padding: "25px",
+          borderRadius: "14px",
+          marginTop: "22px",
+          boxShadow: "0 2px 12px rgba(0,0,0,0.06)"
+        }}>
+          <h2 style={{ marginTop: 0 }}>About this stay</h2>
 
-        <label>Number of Guests</label>
-        <input
-          type="number"
-          min="1"
-          max="10"
-          value={guests}
-          onChange={(e) => setGuests(e.target.value)}
-        />
+          <p style={{
+            color: "#666",
+            lineHeight: "1.7",
+            fontSize: "16px"
+          }}>
+            {property.description}
+          </p>
 
-        {nights > 0 && (
-          <div>
-            <h3>{nights} Nights</h3>
-            <h2>Total Price: ₹{totalPrice}</h2>
-          </div>
-        )}
+          <h2 style={{ color: "#ff385c" }}>
+            ₹{property.price.toLocaleString("en-IN")} / night
+          </h2>
+        </div>
 
-        <button
-          onClick={handleBooking}
-          disabled={bookingLoading}
-        >
-          {bookingLoading ? "Saving Booking..." : "Book Now"}
-        </button>
-      </div>
+        <div style={{
+          backgroundColor: "white",
+          padding: "25px",
+          borderRadius: "14px",
+          marginTop: "22px",
+          boxShadow: "0 2px 12px rgba(0,0,0,0.06)"
+        }}>
+          <h2 style={{ marginTop: 0 }}>🏡 Book Your Stay</h2>
 
-      <div className="reviews-section">
-        <h2>Customer Reviews ⭐</h2>
-
-        <h3>Average Rating: ⭐ {averageRating} / 5</h3>
-        <p>{reviews.length} Reviews</p>
-
-        <h3>Write Your Review</h3>
-        <label>Select Rating</label>
-
-        <select
-          value={reviewRating}
-          onChange={(e) => setReviewRating(Number(e.target.value))}
-        >
-          <option value="5">⭐⭐⭐⭐⭐ - Excellent</option>
-          <option value="4">⭐⭐⭐⭐ - Very Good</option>
-          <option value="3">⭐⭐⭐ - Good</option>
-          <option value="2">⭐⭐ - Fair</option>
-          <option value="1">⭐ - Poor</option>
-        </select>
-
-        <textarea
-          placeholder="Write your experience..."
-          value={reviewComment}
-          onChange={(e) => setReviewComment(e.target.value)}
-          rows="4"
-        />
-
-        <button
-          onClick={handleReview}
-          disabled={reviewLoading}
-        >
-          {reviewLoading ? "Submitting..." : "Submit Review"}
-        </button>
-
-        <h3>All Reviews</h3>
-
-        {reviews.length === 0 ? (
-          <p>No reviews yet. Be the first to review!</p>
-        ) : (
-          reviews.map((review) => (
-            <div key={review._id} className="review-card">
-              <h4>{review.userId?.name || "Guest"}</h4>
-              <p>{"⭐".repeat(review.rating)}</p>
-              <p>{review.comment}</p>
+          <div style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
+            gap: "18px"
+          }}>
+            <div>
+              <label>Check-in Date</label>
+              <input
+                type="date"
+                min={today}
+                value={checkIn}
+                onChange={(e) => setCheckIn(e.target.value)}
+                style={inputStyle}
+              />
             </div>
-          ))
-        )}
-      </div>
 
-      <br />
-      <Link to="/">Back to Home</Link>
+            <div>
+              <label>Check-out Date</label>
+              <input
+                type="date"
+                min={checkIn || today}
+                value={checkOut}
+                onChange={(e) => setCheckOut(e.target.value)}
+                style={inputStyle}
+              />
+            </div>
+
+            <div>
+              <label>Number of Guests</label>
+              <input
+                type="number"
+                min="1"
+                max="10"
+                value={guests}
+                onChange={(e) => setGuests(e.target.value)}
+                style={inputStyle}
+              />
+            </div>
+          </div>
+
+          {nights > 0 && (
+            <div style={{
+              backgroundColor: "#fff3f5",
+              padding: "15px",
+              borderRadius: "10px",
+              marginTop: "20px"
+            }}>
+              <h3>{nights} Nights</h3>
+              <h2 style={{ color: "#ff385c" }}>
+                Total Price: ₹{totalPrice.toLocaleString("en-IN")}
+              </h2>
+            </div>
+          )}
+
+          <button
+            onClick={handleBooking}
+            disabled={bookingLoading}
+            style={pinkButton}
+          >
+            {bookingLoading ? "Saving Booking..." : "Book Now"}
+          </button>
+        </div>
+
+        <div style={{
+          backgroundColor: "white",
+          padding: "25px",
+          borderRadius: "14px",
+          marginTop: "22px",
+          marginBottom: "30px",
+          boxShadow: "0 2px 12px rgba(0,0,0,0.06)"
+        }}>
+          <h2 style={{ marginTop: 0 }}>⭐ Customer Reviews</h2>
+
+          <h3>
+            Average Rating: ⭐ {Number(averageRating || 0).toFixed(1)} / 5
+          </h3>
+
+          <p style={{ color: "#666" }}>
+            {reviews.length} Reviews
+          </p>
+
+          <hr style={{
+            border: 0,
+            borderTop: "1px solid #eeeeee",
+            margin: "22px 0"
+          }} />
+
+          <h3>Write Your Review</h3>
+
+          <label>Select Rating</label>
+          <select
+            value={reviewRating}
+            onChange={(e) => setReviewRating(Number(e.target.value))}
+            style={inputStyle}
+          >
+            <option value="5">⭐⭐⭐⭐⭐ - Excellent</option>
+            <option value="4">⭐⭐⭐⭐ - Very Good</option>
+            <option value="3">⭐⭐⭐ - Good</option>
+            <option value="2">⭐⭐ - Fair</option>
+            <option value="1">⭐ - Poor</option>
+          </select>
+
+          <textarea
+            placeholder="Write your experience..."
+            value={reviewComment}
+            onChange={(e) => setReviewComment(e.target.value)}
+            rows="5"
+            style={{
+              ...inputStyle,
+              resize: "vertical",
+              marginTop: "15px"
+            }}
+          />
+
+          <button
+            onClick={handleReview}
+            disabled={reviewLoading}
+            style={pinkButton}
+          >
+            {reviewLoading ? "Submitting..." : "Submit Review"}
+          </button>
+
+          <hr style={{
+            border: 0,
+            borderTop: "1px solid #eeeeee",
+            margin: "25px 0"
+          }} />
+
+          <h3>All Reviews</h3>
+
+          {reviews.length === 0 ? (
+            <p style={{ color: "#777" }}>
+              No reviews yet. Be the first to review!
+            </p>
+          ) : (
+            reviews.map((review) => (
+              <div
+                key={review._id}
+                style={{
+                  border: "1px solid #eeeeee",
+                  borderRadius: "10px",
+                  padding: "15px",
+                  marginTop: "12px"
+                }}
+              >
+                <h4>{review.userId?.name || "Guest"}</h4>
+                <p>{"⭐".repeat(review.rating)}</p>
+                <p>{review.comment}</p>
+              </div>
+            ))
+          )}
+        </div>
+      </div>
     </div>
   );
 }
+
+// MY BOOKINGS PAGE
 
 function MyBookings() {
   const [bookings, setBookings] = useState([]);
@@ -555,6 +748,201 @@ function MyBookings() {
   );
 }
 
+// USER PROFILE
+function Profile() {
+  const [user, setUser] = useState(
+    JSON.parse(localStorage.getItem("user") || "null")
+  );
+
+  const [editName, setEditName] = useState(false);
+  const [newName, setNewName] = useState(user?.name || "");
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+
+  const handleSave = async () => {
+    if (!newName.trim()) {
+      alert("Please enter your name");
+      return;
+    }
+
+    try {
+      const response = await fetch(
+        `${API_URL}/api/auth/update-profile`,
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("token")}`
+          },
+          body: JSON.stringify({ name: newName.trim() })
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        alert(data.message || "Profile update failed");
+        return;
+      }
+
+      localStorage.setItem("user", JSON.stringify(data.user));
+      setUser(data.user);
+      setNewName(data.user.name);
+      setEditName(false);
+
+      alert("Profile updated successfully!");
+    } catch (error) {
+      alert("Server connection failed");
+    }
+  };
+
+  const handleChangePassword = async () => {
+  if (!currentPassword || !newPassword || !confirmPassword) {
+    alert("Please fill all password fields");
+    return;
+  }
+
+  if (newPassword !== confirmPassword) {
+    alert("New passwords do not match");
+    return;
+  }
+
+  if (newPassword.length < 8) {
+    alert("Password must be at least 8 characters");
+    return;
+  }
+
+  try {
+    const response = await fetch(
+      `${API_URL}/api/auth/change-password`,
+      {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${localStorage.getItem("token")}`
+        },
+        body: JSON.stringify({
+          currentPassword,
+          newPassword
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      alert(data.message || "Password change failed");
+      return;
+    }
+
+    alert("Password changed successfully!");
+
+    setCurrentPassword("");
+    setNewPassword("");
+    setConfirmPassword("");
+
+  } catch (error) {
+    alert("Server connection failed");
+  }
+};
+
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    window.location.href = "/login";
+  };
+
+  return (
+    <div style={{
+      padding: "40px",
+      maxWidth: "500px",
+      margin: "40px auto",
+      background: "white",
+      borderRadius: "12px",
+      boxShadow: "0 2px 12px rgba(0,0,0,0.1)"
+    }}>
+      <h1>👤 My Profile</h1>
+
+      {user ? (
+        <>
+          {editName ? (
+            <>
+              <input
+                value={newName}
+                onChange={(e) => setNewName(e.target.value)}
+                placeholder="Enter your name"
+              />
+
+              <button onClick={handleSave}>
+                Save Changes
+              </button>
+
+              <button onClick={() => {
+                setNewName(user.name);
+                setEditName(false);
+              }}>
+                Cancel
+              </button>
+            </>
+          ) : (
+            <>
+              <h3>Name: {user.name}</h3>
+
+              <button onClick={() => setEditName(true)}>
+                ✏️ Edit Profile
+              </button>
+            </>
+          )}
+
+          <p>Email: {user.email}</p>
+          <p>Account: Active</p>
+          <hr />
+
+<h3>🔐 Change Password</h3>
+
+<input
+  type="password"
+  placeholder="Current Password"
+  value={currentPassword}
+  onChange={(e) => setCurrentPassword(e.target.value)}
+/>
+
+<input
+  type="password"
+  placeholder="New Password"
+  value={newPassword}
+  onChange={(e) => setNewPassword(e.target.value)}
+/>
+
+<input
+  type="password"
+  placeholder="Confirm New Password"
+  value={confirmPassword}
+  onChange={(e) => setConfirmPassword(e.target.value)}
+/>
+
+<button onClick={handleChangePassword}>
+  Change Password
+</button>
+
+          <button onClick={handleLogout}>
+            Logout
+          </button>
+        </>
+      ) : (
+        <p>Please login to view your profile.</p>
+      )}
+
+      <p>
+        <Link to="/">Back to Home</Link>
+      </p>
+    </div>
+  );
+}
+
+// MAIN APP
+
 function App() {
   return (
     <BrowserRouter>
@@ -564,6 +952,7 @@ function App() {
         <Route path="/signup" element={<Signup />} />
         <Route path="/property/:id" element={<PropertyDetails />} />
         <Route path="/my-bookings" element={<MyBookings />} />
+        <Route path="/profile" element={<Profile />} />
         <Route path="/admin" element={<AdminDashboard />} />
         <Route path="/host" element={<HostDashboard />} />
       </Routes>
