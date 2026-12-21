@@ -1,39 +1,49 @@
 const express = require("express");
-const jwt = require("jsonwebtoken");
 const Review = require("../models/Review");
+const Booking = require("../models/Booking");
+const { protect } = require("../middleware/auth");
 
 const router = express.Router();
 
 // ADD REVIEW
-router.post("/add", async (req, res) => {
+router.post("/add", protect, async (req, res) => {
   try {
-    const token = req.headers.authorization?.split(" ")[1];
-
-    if (!token) {
-      return res.status(401).json({
-        message: "Please login first"
-      });
-    }
-
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-
     const { propertyName, rating, comment } = req.body;
 
+    // CHECK REQUIRED DETAILS
     if (!propertyName || !rating || !comment) {
       return res.status(400).json({
         message: "Please provide all review details"
       });
     }
 
-    if (!Number.isInteger(Number(rating)) ||
-        Number(rating) < 1 || Number(rating) > 5) {
+    // CHECK RATING
+    if (
+      !Number.isInteger(Number(rating)) ||
+      Number(rating) < 1 ||
+      Number(rating) > 5
+    ) {
       return res.status(400).json({
         message: "Rating must be between 1 and 5"
       });
     }
 
+    // CHECK COMPLETED BOOKING
+    const completedBooking = await Booking.findOne({
+      userId: req.user.userId,
+      propertyName,
+      checkOut: { $lte: new Date() }
+    });
+
+    if (!completedBooking) {
+      return res.status(403).json({
+        message: "You can review this property only after completing your stay."
+      });
+    }
+
+    // CREATE REVIEW
     const review = new Review({
-      userId: decoded.userId,
+      userId: req.user.userId,
       propertyName,
       rating: Number(rating),
       comment

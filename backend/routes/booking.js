@@ -1,23 +1,13 @@
 const express = require("express");
-const jwt = require("jsonwebtoken");
 const Booking = require("../models/Booking");
 const User = require("../models/User");
+const { protect, adminOnly } = require("../middleware/auth");
 
 const router = express.Router();
 
 // CREATE BOOKING
-router.post("/create", async (req, res) => {
+router.post("/create", protect, async (req, res) => {
   try {
-    const token = req.headers.authorization?.split(" ")[1];
-
-    if (!token) {
-      return res.status(401).json({
-        message: "Please login first"
-      });
-    }
-
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-
     const {
       propertyName,
       location,
@@ -27,41 +17,69 @@ router.post("/create", async (req, res) => {
       totalPrice
     } = req.body;
 
-    if (!propertyName || !location || !checkIn ||
-        !checkOut || !guests || !totalPrice) {
+    // CHECK REQUIRED DETAILS
+    if (
+      !propertyName ||
+      !location ||
+      !checkIn ||
+      !checkOut ||
+      guests === undefined ||
+      totalPrice === undefined
+    ) {
       return res.status(400).json({
         message: "Please provide all booking details"
       });
     }
 
+    // CHECK VALID DATES
+    const startDate = new Date(checkIn);
+    const endDate = new Date(checkOut);
+
+    if (
+      isNaN(startDate.getTime()) ||
+      isNaN(endDate.getTime()) ||
+      startDate >= endDate
+    ) {
+      return res.status(400).json({
+        message: "Please provide valid booking dates."
+      });
+    }
+
+    // CHECK GUESTS AND PRICE
+    if (
+      !Number.isInteger(Number(guests)) ||
+      Number(guests) < 1 ||
+      !Number.isFinite(Number(totalPrice)) ||
+      Number(totalPrice) <= 0
+    ) {
+      return res.status(400).json({
+        message: "Invalid guest count or booking price."
+      });
+    }
+
     // CHECK PROPERTY AVAILABILITY
-const existingBooking = await Booking.findOne({
-  propertyName: propertyName,
-  location: location,
-  checkIn: { $lt: new Date(checkOut) },
-  checkOut: { $gt: new Date(checkIn) }
-});
-
-if (existingBooking) {
-  return res.status(409).json({
-    message: "This property is already booked for these dates."
-  });
-}
-
-if (new Date(checkIn) >= new Date(checkOut)) {
-  return res.status(400).json({
-    message: "Check-out date must be after check-in date."
-  });
-}
-
-    const booking = new Booking({
-      userId: decoded.userId,
+    const existingBooking = await Booking.findOne({
       propertyName,
       location,
-      checkIn,
-      checkOut,
-      guests,
-      totalPrice
+      checkIn: { $lt: endDate },
+      checkOut: { $gt: startDate }
+    });
+
+    if (existingBooking) {
+      return res.status(409).json({
+        message: "This property is already booked for these dates."
+      });
+    }
+
+    // SAVE BOOKING
+    const booking = new Booking({
+      userId: req.user.userId,
+      propertyName,
+      location,
+      checkIn: startDate,
+      checkOut: endDate,
+      guests: Number(guests),
+      totalPrice: Number(totalPrice)
     });
 
     await booking.save();
@@ -79,21 +97,12 @@ if (new Date(checkIn) >= new Date(checkOut)) {
     });
   }
 });
+
 // GET MY BOOKINGS
-router.get("/my-bookings", async (req, res) => {
+router.get("/my-bookings", protect, async (req, res) => {
   try {
-    const token = req.headers.authorization?.split(" ")[1];
-
-    if (!token) {
-      return res.status(401).json({
-        message: "Please login first"
-      });
-    }
-
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-
     const bookings = await Booking.find({
-      userId: decoded.userId
+      userId: req.user.userId
     }).sort({ createdAt: -1 });
 
     res.status(200).json(bookings);
@@ -108,28 +117,8 @@ router.get("/my-bookings", async (req, res) => {
 });
 
 // ADMIN DASHBOARD STATISTICS
-router.get("/admin-stats", async (req, res) => {
+router.get("/admin-stats", protect, adminOnly, async (req, res) => {
   try {
-    const token = req.headers.authorization?.split(" ")[1];
-
-    if (!token) {
-      return res.status(401).json({
-        message: "Please login first"
-      });
-    }
-
-    const decoded = jwt.verify(
-      token,
-      process.env.JWT_SECRET
-    );
-
-    if (decoded.role !== "admin") {
-      console.log("ADMIN TOKEN DATA:", decoded);
-      return res.status(403).json({
-        message: "Admin access required"
-      });
-    }
-
     const totalUsers = await User.countDocuments();
     const totalBookings = await Booking.countDocuments();
 
@@ -159,27 +148,8 @@ router.get("/admin-stats", async (req, res) => {
 });
 
 // ADMIN DELETE BOOKING
-router.delete("/delete/:id", async (req, res) => {
+router.delete("/delete/:id", protect, adminOnly, async (req, res) => {
   try {
-    const token = req.headers.authorization?.split(" ")[1];
-
-    if (!token) {
-      return res.status(401).json({
-        message: "Please login first"
-      });
-    }
-
-    const decoded = jwt.verify(
-      token,
-      process.env.JWT_SECRET
-    );
-
-    if (decoded.role !== "admin") {
-      return res.status(403).json({
-        message: "Admin access required"
-      });
-    }
-
     const deletedBooking = await Booking.findByIdAndDelete(
       req.params.id
     );

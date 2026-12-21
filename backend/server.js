@@ -16,9 +16,8 @@ app.use((req, res, next) => {
 app.use("/api/auth", require("./routes/auth"));
 app.use("/api/reviews", require("./routes/review"));
 app.use("/api/host", require("./routes/host"));
+app.use("/api/properties", require("./routes/property"));
 app.use("/api/bookings", require("./routes/booking"));
-app.use(cors());
-app.use(express.json());
 
 app.get("/", (req, res) => {
     res.send("Airbnb Clone Backend Running");

@@ -1,19 +1,12 @@
 const express = require("express");
-const jwt = require("jsonwebtoken");
+const { protect } = require("../middleware/auth");
 const Property = require("../models/Property");
 
 const router = express.Router();
 
 // ADD PROPERTY
-router.post("/add", async (req, res) => {
+router.post("/add", protect, async (req, res) => {
   try {
-    const token = req.headers.authorization?.split(" ")[1];
-
-    if (!token) {
-      return res.status(401).json({ message: "Please login first" });
-    }
-
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
     const { name, location, price, description, image } = req.body;
 
@@ -30,7 +23,7 @@ router.post("/add", async (req, res) => {
     }
 
     const property = new Property({
-      hostId: decoded.userId,
+      hostId: req.user.userId,
       name,
       location,
       price: Number(price),
@@ -51,18 +44,11 @@ router.post("/add", async (req, res) => {
 });
 
 // GET MY PROPERTIES
-router.get("/my-properties", async (req, res) => {
+router.get("/my-properties", protect, async (req, res) => {
   try {
-    const token = req.headers.authorization?.split(" ")[1];
-
-    if (!token) {
-      return res.status(401).json({ message: "Please login first" });
-    }
-
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
     const properties = await Property.find({
-      hostId: decoded.userId
+      hostId: req.user.userId
     }).sort({ createdAt: -1 });
 
     res.status(200).json(properties);
@@ -73,19 +59,12 @@ router.get("/my-properties", async (req, res) => {
 });
 
 // DELETE MY PROPERTY
-router.delete("/delete/:id", async (req, res) => {
+router.delete("/delete/:id", protect, async (req, res) => {
   try {
-    const token = req.headers.authorization?.split(" ")[1];
-
-    if (!token) {
-      return res.status(401).json({ message: "Please login first" });
-    }
-
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
     const property = await Property.findOneAndDelete({
       _id: req.params.id,
-      hostId: decoded.userId
+      hostId: req.user.userId
     });
 
     if (!property) {

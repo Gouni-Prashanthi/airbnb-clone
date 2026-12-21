@@ -20,6 +20,30 @@ const API_URL = import.meta.env.VITE_API_URL;
 
 function Home() {
   const user = JSON.parse(localStorage.getItem("user") || "null");
+  const [properties, setProperties] = useState([]);
+const [propertiesLoading, setPropertiesLoading] = useState(true);
+const [propertiesError, setPropertiesError] = useState("");
+
+useEffect(() => {
+  const fetchProperties = async () => {
+    try {
+      const response = await fetch(`${API_URL}/api/properties`);
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Unable to load properties");
+      }
+
+      setProperties(data);
+    } catch (error) {
+      setPropertiesError(error.message);
+    } finally {
+      setPropertiesLoading(false);
+    }
+  };
+
+  fetchProperties();
+}, []);
 
   const [location, setLocation] = useState("");
   const [minPrice, setMinPrice] = useState("");
@@ -40,34 +64,6 @@ function Home() {
 };
 
 
-
-  const properties = [
-    {
-      id: "villa",
-      name: "Luxury Villa",
-      location: "Hyderabad, India",
-      price: 4500,
-      rating: 4.9,
-      image: "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=600"
-    },
-    {
-      id: "house",
-      name: "Modern House",
-      location: "Bangalore, India",
-      price: 3200,
-      rating: 4.8,
-      image: "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=600"
-    },
-    {
-      id: "home",
-      name: "Beautiful Home",
-      location: "Goa, India",
-      price: 5000,
-      rating: 4.9,
-      image: "https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?w=600"
-    }
-  ];
-
   const filteredProperties = properties.filter((property) => {
     const matchesLocation =
       property.location.toLowerCase().includes(location.toLowerCase());
@@ -81,7 +77,7 @@ function Home() {
     return matchesLocation && matchesMin && matchesMax;
   });
   const displayedProperties = showWishlist
-  ? properties.filter((property) => wishlist.includes(property.id))
+  ? properties.filter((property) => wishlist.includes(property._id))
   : filteredProperties;
 
   const handleLogout = () => {
@@ -175,13 +171,21 @@ function Home() {
         )}
 
         <div className="cards">
+          {propertiesLoading && <p>Loading properties...</p>}
+
+{propertiesError && <p>{propertiesError}</p>}
+
+{!propertiesLoading && !propertiesError &&
+  displayedProperties.length === 0 && (
+    <p>No properties found.</p>
+  )}
   {displayedProperties.map((property) => (
-    <div className="card" key={property.id}>
+    <div className="card" key={property._id}>
       <img src={property.image} alt={property.name} />
 
       <button
         type="button"
-        onClick={() => toggleWishlist(property.id)}
+        onClick={() => toggleWishlist(property._id)}
         style={{
           background: "white",
           border: "none",
@@ -190,7 +194,7 @@ function Home() {
           padding: "8px"
         }}
       >
-        {wishlist.includes(property.id) ? "❤️" : "🤍"}
+        {wishlist.includes(property._id) ? "❤️" : "🤍"}
       </button>
 
       <h3>{property.name}</h3>
@@ -198,7 +202,7 @@ function Home() {
       <p>⭐ {property.rating}</p>
       <h4>₹{property.price} / night</h4>
 
-      <Link to={`/property/${property.id}`}>
+      <Link to={`/property/${property._id}`}>
         <button type="button">View Details</button>
       </Link>
     </div>
@@ -224,6 +228,10 @@ function Home() {
 function PropertyDetails() {
   const { id } = useParams();
 
+  const [property, setProperty] = useState(null);
+  const [propertyLoading, setPropertyLoading] = useState(true);
+  const [propertyError, setPropertyError] = useState("");
+
   const [checkIn, setCheckIn] = useState("");
   const [checkOut, setCheckOut] = useState("");
   const [guests, setGuests] = useState(1);
@@ -235,34 +243,26 @@ function PropertyDetails() {
   const [reviewComment, setReviewComment] = useState("");
   const [reviewLoading, setReviewLoading] = useState(false);
 
-  const properties = {
-    villa: {
-      name: "Luxury Villa",
-      location: "Hyderabad, India",
-      price: 4500,
-      rating: 4.9,
-      image: "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1200",
-      description: "Enjoy a beautiful luxury villa with comfortable rooms, a swimming pool and a relaxing atmosphere."
-    },
-    house: {
-      name: "Modern House",
-      location: "Bangalore, India",
-      price: 3200,
-      rating: 4.8,
-      image: "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=1200",
-      description: "Stay in a modern house with stylish interiors and a peaceful environment."
-    },
-    home: {
-      name: "Beautiful Home",
-      location: "Goa, India",
-      price: 5000,
-      rating: 4.9,
-      image: "https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?w=1200",
-      description: "Enjoy a beautiful holiday home in Goa with comfortable accommodation."
+  useEffect(() => {
+  const fetchProperty = async () => {
+    try {
+      const response = await fetch(`${API_URL}/api/properties/${id}`);
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Unable to load property");
+      }
+
+      setProperty(data);
+    } catch (error) {
+      setPropertyError(error.message);
+    } finally {
+      setPropertyLoading(false);
     }
   };
 
-  const property = properties[id];
+  fetchProperty();
+}, [id]);
 
   const fetchReviews = async () => {
     try {
@@ -285,11 +285,15 @@ function PropertyDetails() {
     if (property) {
       fetchReviews();
     }
-  }, [id]);
+  }, [property]);
 
-  if (!property) {
-    return <h2>Property not found</h2>;
-  }
+  if (propertyLoading) {
+  return <h2>Loading property...</h2>;
+}
+
+if (propertyError || !property) {
+  return <h2>{propertyError || "Property not found"}</h2>;
+}
 
   const today = new Date().toISOString().split("T")[0];
 

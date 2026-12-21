@@ -2,6 +2,7 @@ const express = require("express");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
+const { protect, adminOnly } = require("../middleware/auth");
 
 const router = express.Router();
 
@@ -128,26 +129,8 @@ router.post("/login", async (req, res) => {
 });
 
 // ADMIN VIEW ALL USERS
-router.get("/admin-users", async (req, res) => {
+router.get("/admin-users", protect, adminOnly, async (req, res) => {
   try {
-    const token = req.headers.authorization?.split(" ")[1];
-
-    if (!token) {
-      return res.status(401).json({
-        message: "Please login first"
-      });
-    }
-
-    const decoded = jwt.verify(
-      token,
-      process.env.JWT_SECRET
-    );
-
-    if (decoded.role !== "admin") {
-      return res.status(403).json({
-        message: "Admin access required"
-      });
-    }
 
     const users = await User.find().select("-password");
 
@@ -163,28 +146,10 @@ router.get("/admin-users", async (req, res) => {
 });
 
 // ADMIN DELETE USER
-router.delete("/admin-users/:id", async (req, res) => {
+router.delete("/admin-users/:id", protect, adminOnly, async (req, res) => {
   try {
-    const token = req.headers.authorization?.split(" ")[1];
 
-    if (!token) {
-      return res.status(401).json({
-        message: "Please login first"
-      });
-    }
-
-    const decoded = jwt.verify(
-      token,
-      process.env.JWT_SECRET
-    );
-
-    if (decoded.role !== "admin") {
-      return res.status(403).json({
-        message: "Admin access required"
-      });
-    }
-
-    if (decoded.userId === req.params.id) {
+    if (req.user.userId === req.params.id) {
       return res.status(400).json({
         message: "You cannot delete your own account"
       });
@@ -214,31 +179,18 @@ router.delete("/admin-users/:id", async (req, res) => {
 });
 
 // UPDATE USER PROFILE
-router.put("/update-profile", async (req, res) => {
+router.put("/update-profile", protect, async (req, res) => {
   try {
-    const token = req.headers.authorization?.split(" ")[1];
-
-    if (!token) {
-      return res.status(401).json({
-        message: "Please login first"
-      });
-    }
-
-    const decoded = jwt.verify(
-      token,
-      process.env.JWT_SECRET
-    );
-
     const { name } = req.body;
 
-    if (!name || !name.trim()) {
-      return res.status(400).json({
-        message: "Name is required"
-      });
-    }
+if (!name || !name.trim()) {
+  return res.status(400).json({
+    message: "Name is required"
+  });
+}
 
     const updatedUser = await User.findByIdAndUpdate(
-      decoded.userId,
+      req.user.userId,
       { name: name.trim() },
       { new: true, runValidators: true }
     ).select("-password");
@@ -263,20 +215,8 @@ router.put("/update-profile", async (req, res) => {
 });
 
 // CHANGE PASSWORD
-router.put("/change-password", async (req, res) => {
+router.put("/change-password", protect, async (req, res) => {
   try {
-    const token = req.headers.authorization?.split(" ")[1];
-
-    if (!token) {
-      return res.status(401).json({
-        message: "Please login first"
-      });
-    }
-
-    const decoded = jwt.verify(
-      token,
-      process.env.JWT_SECRET
-    );
 
     const { currentPassword, newPassword } = req.body;
 
@@ -292,7 +232,7 @@ router.put("/change-password", async (req, res) => {
       });
     }
 
-    const user = await User.findById(decoded.userId);
+    const user = await User.findById(req.user.userId);
 
     if (!user) {
       return res.status(404).json({
