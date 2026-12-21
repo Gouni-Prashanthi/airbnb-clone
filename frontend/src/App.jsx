@@ -4,7 +4,8 @@ import {
   Routes,
   Route,
   Link,
-  useParams
+  useParams,
+  Navigate
 } from "react-router-dom";
 
 import Login from "./components/Login";
@@ -20,6 +21,7 @@ const API_URL = import.meta.env.VITE_API_URL;
 
 function Home() {
   const user = JSON.parse(localStorage.getItem("user") || "null");
+  console.log("Current user role:", user?.role);
   const [properties, setProperties] = useState([]);
 const [propertiesLoading, setPropertiesLoading] = useState(true);
 const [propertiesError, setPropertiesError] = useState("");
@@ -957,7 +959,14 @@ function App() {
         <Route path="/property/:id" element={<PropertyDetails />} />
         <Route path="/my-bookings" element={<MyBookings />} />
         <Route path="/profile" element={<Profile />} />
-        <Route path="/admin" element={<AdminDashboard />} />
+        <Route
+  path="/admin"
+  element={
+    JSON.parse(localStorage.getItem("user") || "null")?.role === "admin"
+      ? <AdminDashboard />
+      : <Navigate to="/login" />
+  }
+/>
         <Route path="/host" element={<HostDashboard />} />
       </Routes>
     </BrowserRouter>

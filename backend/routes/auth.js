@@ -88,10 +88,11 @@ router.post("/login", async (req, res) => {
     );
 
     const role =
-      adminEmail && user.email.toLowerCase() === adminEmail
-        ? "admin"
-        : (user.role || "user");
+  adminEmail && user.email.toLowerCase() === adminEmail
+    ? "admin"
+    : "user";
 
+    
     // Save the correct role in MongoDB
     if (user.role !== role) {
       user.role = role;
