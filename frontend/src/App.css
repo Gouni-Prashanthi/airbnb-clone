@@ -484,7 +484,14 @@ body {
   padding: 0;
   margin: 0;
   color: inherit;
-  font: inherit;
-  text-decoration: none;
+  font-family: inherit;
+  font-size: 16px;
+  text-decoration: underline;
   cursor: pointer;
+}
+
+@media (prefers-color-scheme: dark) {
+  .navbar .wishlist-button {
+    color: #ff8299;
+  }
 }
