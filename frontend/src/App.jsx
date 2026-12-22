@@ -863,14 +863,7 @@ function Profile() {
   };
 
   return (
-    <div style={{
-      padding: "40px",
-      maxWidth: "500px",
-      margin: "40px auto",
-      background: "white",
-      borderRadius: "12px",
-      boxShadow: "0 2px 12px rgba(0,0,0,0.1)"
-    }}>
+    <div className="profile-container">
       <h1>👤 My Profile</h1>
 
       {user ? (
