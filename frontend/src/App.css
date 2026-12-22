@@ -24,9 +24,9 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  flex-wrap: nowrap;
-  gap: 15px;
-  padding: 20px 6%;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 20px 2%;
   border-bottom: 1px solid #ddd;
 }
 
@@ -222,4 +222,10 @@ body {
 
 .host-property-card img {
   max-width: 100%;
+}
+
+.navbar a,
+.navbar button,
+.navbar span {
+  font-size: 13px;
 }
