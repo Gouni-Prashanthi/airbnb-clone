@@ -133,8 +133,11 @@ useEffect(() => {
               {" | "}
               <Link to="/profile">👤 My Profile</Link>
               {" | "}
+              <span style={{ whiteSpace: "nowrap" }}>
               <Link to="/host">Host Dashboard</Link>
-              <Link to="/admin">Admin</Link>
+              {" | "}
+              <Link to="/admin">Admin Dashboard</Link>
+              </span>
               {" | "}
               <button onClick={handleLogout}>Logout</button>
             </>
