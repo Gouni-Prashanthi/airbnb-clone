@@ -448,12 +448,13 @@ if (propertyError || !property) {
   };
 
   return (
-    <div style={{
+    <div className="property-details-page" style={{
       minHeight: "100vh",
       backgroundColor: "#f7f7f7",
       padding: "30px 16px",
       color: "#222"
     }}>
+    
       <div style={{
         maxWidth: "1000px",
         margin: "auto"

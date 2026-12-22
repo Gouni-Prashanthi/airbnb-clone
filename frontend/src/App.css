@@ -495,3 +495,12 @@ body {
     color: #ff8299;
   }
 }
+
+/* Property Details heading visibility */
+.property-details-page h1,
+.property-details-page h2,
+.property-details-page h3,
+.property-details-page h4,
+.property-details-page label {
+  color: #222222;
+}
