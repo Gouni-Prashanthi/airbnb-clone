@@ -126,14 +126,14 @@ function AdminDashboard() {
   };
 
   const cardStyle = {
-    background: "#fff0f0",
-    color: "#222222",
-    padding: "20px",
-    borderRadius: "12px",
-    minWidth: "180px",
-    flex: "1",
-    boxShadow: "0 2px 8px rgba(0,0,0,0.1)"
-  };
+  background: "#242424",
+  color: "#ffffff",
+  padding: "20px",
+  borderRadius: "12px",
+  minWidth: "180px",
+  flex: "1",
+  boxShadow: "0 2px 8px rgba(0,0,0,0.3)"
+};
 
   const buttonStyle = {
     background: "#e53935",
@@ -161,8 +161,8 @@ function AdminDashboard() {
   return (
     <div style={{ padding: "30px", fontFamily: "Arial" }}>
 
-      <h1>Admin Dashboard</h1>
-      <h2>Welcome, Admin!</h2>
+      <h1 style={{ color: "#ff385c" }}>Admin Dashboard</h1>
+      <h2 style={{ color: "#ffffff" }}>Welcome, Admin!</h2>
 
       <div style={{
         display: "flex",
