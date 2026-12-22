@@ -127,6 +127,7 @@ function AdminDashboard() {
 
   const cardStyle = {
     background: "#fff0f0",
+    color: "#222222",
     padding: "20px",
     borderRadius: "12px",
     minWidth: "180px",
