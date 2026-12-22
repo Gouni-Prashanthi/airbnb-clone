@@ -136,7 +136,7 @@ body {
     min-width: 0;
     box-sizing: border-box;
     padding: 10px 8px;
-    font-size: 8px;
+    font-size: 12px;
   }
 
   .search input:first-child {
