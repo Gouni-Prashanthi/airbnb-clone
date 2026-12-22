@@ -128,15 +128,8 @@ useEffect(() => {
               <Link to="/my-bookings">My Bookings</Link>
               {" | "}
               <button
+              className="wishlist-button"
               onClick={() => setShowWishlist(!showWishlist)}
-              style={{
-              background: "transparent",
-              border: "none",
-              padding: 0,
-              color: "inherit",
-              cursor: "pointer",
-              fontSize: "inherit"
-              }}
               >
               ❤️ My Wishlist
               </button>

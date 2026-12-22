@@ -477,3 +477,22 @@ body {
     max-width: 100%;
   }
 }
+
+/* Wishlist button matches navigation links */
+.navbar .wishlist-button {
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+  color: #ff385c;
+  font: inherit;
+  font-size: 16px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+@media (prefers-color-scheme: dark) {
+  .navbar .wishlist-button {
+    color: #ff8299;
+  }
+}
