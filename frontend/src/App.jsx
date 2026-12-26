@@ -383,6 +383,7 @@ if (propertyError || !property) {
             Authorization: `Bearer ${token}`
           },
           body: JSON.stringify({
+            propertyId: property._id,
             propertyName: property.name,
             location: property.location,
             checkIn,
