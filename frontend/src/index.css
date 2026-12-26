@@ -324,3 +324,23 @@ code {
 :root:not([data-theme="dark"]) .property-details-page span {
   color: #222222 !important;
 }
+
+/* Explore Property Locations - Light Theme */
+:root:not([data-theme="dark"]) .map-section {
+  background: #ffffff;
+  color: #222222;
+}
+
+:root:not([data-theme="dark"]) .map-section h2 {
+  color: #222222 !important;
+}
+
+/* Explore Property Locations - Dark Theme */
+:root[data-theme="dark"] .map-section {
+  background: #242424;
+  color: #ffffff;
+}
+
+:root[data-theme="dark"] .map-section h2 {
+  color: #ffffff !important;
+}
