@@ -10,6 +10,7 @@ function HostDashboard() {
   const [description, setDescription] = useState("");
   const [image, setImage] = useState("");
   const [loading, setLoading] = useState(false);
+  const [editId, setEditId] = useState(null);
 
   const token = localStorage.getItem("token");
 
@@ -83,7 +84,11 @@ function HostDashboard() {
         })
       });
 
-      const data = await response.json();
+      const responseText = await response.text();
+console.log("UPDATE STATUS:", response.status);
+console.log("UPDATE RESPONSE:", responseText);
+
+const data = JSON.parse(responseText);
 
       if (!response.ok) {
         throw new Error(data.message || "Unable to add property.");
@@ -105,6 +110,68 @@ function HostDashboard() {
       setLoading(false);
     }
   };
+
+const handleEdit = (property) => {
+  setEditId(property._id);
+  setName(property.name);
+  setLocation(property.location);
+  setPrice(property.price);
+  setDescription(property.description);
+  setImage(property.image || "");
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+};
+
+const handleUpdateProperty = async (e) => {
+  e.preventDefault();
+
+  try {
+    setLoading(true);
+
+    const response = await fetch(
+      `${API_URL}/api/host/update/${editId}`,
+      {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          name,
+          location,
+          price: Number(price),
+          description,
+          image
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || "Update failed.");
+    }
+
+    alert("Property updated successfully!");
+
+    setEditId(null);
+    setName("");
+    setLocation("");
+    setPrice("");
+    setDescription("");
+    setImage("");
+
+    await fetchProperties();
+
+  } catch (error) {
+    alert(error.message || "Unable to update property.");
+  } finally {
+    setLoading(false);
+  }
+};
 
   const handleDelete = async (id) => {
     if (!window.confirm("Are you sure you want to delete this property?")) {
@@ -142,9 +209,9 @@ function HostDashboard() {
       <p>Manage your properties and listings.</p>
 
       <div className="host-form">
-        <h2>Add New Property</h2>
+        <h2>{editId ? "Edit Property" : "Add New Property"}</h2>
 
-        <form onSubmit={handleAddProperty}>
+        <form onSubmit={editId ? handleUpdateProperty : handleAddProperty}>
           <input
             type="text"
             placeholder="Property Name"
@@ -185,7 +252,9 @@ function HostDashboard() {
           />
 
           <button type="submit" disabled={loading}>
-            {loading ? "Adding..." : "Add Property"}
+            {loading
+  ? (editId ? "Updating..." : "Adding...")
+  : (editId ? "Update Property" : "Add Property")}
           </button>
         </form>
       </div>
@@ -198,9 +267,9 @@ function HostDashboard() {
         ) : (
           properties.map((property) => (
             <div className="host-property-card" key={property._id}>
-              {property.image && (
+              {(property.image || property.name === "Luxury Villa") && (
                 <img
-                  src={property.image}
+                  src={property.image || "https://images.unsplash.com/photo-1613490493576-7fde63acd811"}
                   alt={property.name}
                   style={{
                     width: "200px",
@@ -214,9 +283,13 @@ function HostDashboard() {
               <p>₹{property.price} / night</p>
               <p>{property.description}</p>
 
-              <button onClick={() => handleDelete(property._id)}>
-                Delete Property
-              </button>
+              <button onClick={() => handleEdit(property)}>
+  Edit Property
+</button>
+
+<button onClick={() => handleDelete(property._id)}>
+  Delete Property
+</button>
             </div>
           ))
         )}

@@ -19,7 +19,7 @@ const API_URL = import.meta.env.VITE_API_URL;
 
 // HOME PAGE
 
-function Home() {
+function Home({ theme, setTheme}) {
   const user = JSON.parse(localStorage.getItem("user") || "null");
   console.log("Current user role:", user?.role);
   const [properties, setProperties] = useState([]);
@@ -92,6 +92,14 @@ useEffect(() => {
     <div>
       <nav className="navbar">
         <h2 className="logo">Airbnb Clone</h2>
+
+        <button
+  type="button"
+  className="theme-toggle"
+  onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+>
+  {theme === "dark" ? "☀️ Light Mode" : "🌙 Dark Mode"}
+</button>
 
         <div className="search">
           <input
@@ -189,13 +197,19 @@ useEffect(() => {
   )}
   {displayedProperties.map((property) => (
     <div className="card" key={property._id}>
-      <img src={property.image} alt={property.name} />
+      <img
+  src={property.image || (property.name === "Luxury Villa" ? "https://images.unsplash.com/photo-1613490493576-7fde63acd811" : "")}
+  alt={property.name}
+  loading="lazy"
+  decoding="async"
+/>
+      
 
       <button
         type="button"
         onClick={() => toggleWishlist(property._id)}
         style={{
-          background: "white",
+          background: "transparent",
           border: "none",
           cursor: "pointer",
           fontSize: "24px",
@@ -488,8 +502,10 @@ if (propertyError || !property) {
         </div>
 
         <img
-          src={property.image}
+          src={property.image || (property.name === "Luxury Villa" ? "https://images.unsplash.com/photo-1613490493576-7fde63acd811" : "")}
           alt={property.name}
+          loading="lazy"
+          decoding="async"
           style={{
             width: "100%",
             height: "420px",
@@ -732,7 +748,7 @@ function MyBookings() {
   }, []);
 
   return (
-    <div style={{ padding: "30px" }}>
+    <div className="my-bookings-page" style={{ padding: "30px" }}>
       <h1>My Bookings</h1>
       <Link to="/">← Back to Home</Link>
 
@@ -772,6 +788,68 @@ function Profile() {
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [profilePicture, setProfilePicture] = useState(null);
+
+  const handleProfilePictureUpload = async () => {
+  if (!profilePicture) {
+    alert("Please select a photo first");
+    return;
+  }
+
+  const formData = new FormData();
+  formData.append("profilePicture", profilePicture);
+
+  try {
+    const response = await fetch(
+      `${API_URL}/api/profile-upload`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("token")}`
+        },
+        body: formData
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || "Upload failed");
+    }
+
+    localStorage.setItem("user", JSON.stringify(data.user));
+    setUser(data.user);
+
+    alert("Profile picture uploaded successfully!");
+  } catch (error) {
+    alert(error.message);
+  }
+};
+
+const handleDeleteProfilePicture = async () => {
+  try {
+    const response = await fetch(`${API_URL}/api/profile-upload`, {
+      method: "DELETE",
+      headers: {
+        Authorization: `Bearer ${localStorage.getItem("token")}`
+      }
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || "Delete failed");
+    }
+
+    localStorage.setItem("user", JSON.stringify(data.user));
+    setUser(data.user);
+    setProfilePicture(null);
+    alert("Profile picture removed");
+  } catch (error) {
+    alert(error.message);
+  }
+};
 
   const handleSave = async () => {
     if (!newName.trim()) {
@@ -869,6 +947,46 @@ function Profile() {
   return (
     <div className="profile-container">
       <h1>👤 My Profile</h1>
+      <div className="profile-picture-section">
+
+  <img
+    src={
+      user?.profilePicture
+        ? `${API_URL}${user.profilePicture}`
+        : "https://via.placeholder.com/150"
+    }
+    alt="Profile"
+    loading="lazy"
+    decoding="async"
+    style={{
+      width: "120px",
+      height: "120px",
+      borderRadius: "50%",
+      objectFit: "cover"
+    }}
+  />
+
+  <br />
+
+  <input
+    type="file"
+    accept="image/*"
+    onChange={(e) => setProfilePicture(e.target.files[0])}
+  />
+
+  <br />
+
+  <button onClick={handleProfilePictureUpload}>
+    Upload Profile Picture
+  </button>
+
+  {user?.profilePicture && (
+  <button type="button" onClick={handleDeleteProfilePicture}>
+    Delete Profile Picture
+  </button>
+)}
+
+</div>
 
       {user ? (
         <>
@@ -908,25 +1026,29 @@ function Profile() {
 <h3>🔐 Change Password</h3>
 
 <input
-  type="password"
+  type={showPassword ? "text" : "password"}
   placeholder="Current Password"
   value={currentPassword}
   onChange={(e) => setCurrentPassword(e.target.value)}
 />
 
 <input
-  type="password"
+  type={showPassword ? "text" : "password"}
   placeholder="New Password"
   value={newPassword}
   onChange={(e) => setNewPassword(e.target.value)}
 />
 
 <input
-  type="password"
+  type={showPassword ? "text" : "password"}
   placeholder="Confirm New Password"
   value={confirmPassword}
   onChange={(e) => setConfirmPassword(e.target.value)}
 />
+
+<button onClick={() => setShowPassword(!showPassword)}>
+  {showPassword ? "Hide Passwords" : "Show Passwords"}
+</button>
 
 <button onClick={handleChangePassword}>
   Change Password
@@ -950,10 +1072,18 @@ function Profile() {
 // MAIN APP
 
 function App() {
+  const [theme, setTheme] = useState(
+    () => localStorage.getItem("theme") || "light"
+  );
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem("theme", theme);
+  }, [theme]);
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Home />} />
+        <Route path="/" element={<Home theme={theme} setTheme={setTheme} />} />
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
         <Route path="/property/:id" element={<PropertyDetails />} />

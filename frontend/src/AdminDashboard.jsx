@@ -159,10 +159,10 @@ function AdminDashboard() {
   }
 
   return (
-    <div style={{ padding: "30px", fontFamily: "Arial" }}>
+    <div className="admin-dashboard" style={{ padding: "30px", fontFamily: "Arial" }}>
 
-      <h1 style={{ color: "#ff385c" }}>Admin Dashboard</h1>
-      <h2 style={{ color: "#ffffff" }}>Welcome, Admin!</h2>
+      <h1 className="admin-title">Admin Dashboard</h1>
+      <h2>Welcome, Admin!</h2>
 
       <div style={{
         display: "flex",
@@ -170,17 +170,17 @@ function AdminDashboard() {
         gap: "20px",
         marginTop: "25px"
       }}>
-        <div style={cardStyle}>
+        <div className="admin-stat-card" style={cardStyle}>
           <h3>Total Users</h3>
           <h1>{stats.totalUsers}</h1>
         </div>
 
-        <div style={cardStyle}>
+        <div className="admin-stat-card" style={cardStyle}>
           <h3>Total Bookings</h3>
           <h1>{stats.totalBookings}</h1>
         </div>
 
-        <div style={cardStyle}>
+        <div className="admin-stat-card" style={cardStyle}>
           <h3>Total Revenue</h3>
           <h1>₹{stats.totalRevenue}</h1>
         </div>

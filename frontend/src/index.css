@@ -109,3 +109,37 @@ code {
   padding: 4px 8px;
   background: var(--code-bg);
 }
+
+/* Dark theme - common styles */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+:root[data-theme="dark"] body {
+  background: #121212;
+  color: #ffffff;
+}
+
+:root[data-theme="dark"] .hero {
+  background: #242424;
+  color: #ffffff;
+}
+
+:root[data-theme="dark"] .hero h1,
+:root[data-theme="dark"] .hero p,
+:root[data-theme="dark"] .listings h2 {
+  color: #ffffff;
+}
+
+:root[data-theme="dark"] .search {
+  background: #242424;
+}
+
+:root[data-theme="dark"] .search input {
+  background: #333333;
+  color: #ffffff;
+}
+
+:root[data-theme="dark"] .search input::placeholder {
+  color: #cccccc;
+}

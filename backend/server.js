@@ -7,6 +7,7 @@ const app = express();
 
 app.use(cors());
 app.use(express.json());
+app.use("/uploads", express.static("uploads"));
 
 app.use((req, res, next) => {
     console.log("Request received:", req.method, req.url);
@@ -14,6 +15,8 @@ app.use((req, res, next) => {
 });
 
 app.use("/api/auth", require("./routes/auth"));
+app.use("/api/profile-upload", require("./routes/profileUpload"));
+console.log("PROFILE UPLOAD ROUTE LOADED");
 app.use("/api/reviews", require("./routes/review"));
 app.use("/api/host", require("./routes/host"));
 app.use("/api/properties", require("./routes/property"));
@@ -27,8 +30,9 @@ mongoose.connect(process.env.MONGO_URI)
     .then(() => console.log("MongoDB Connected"))
     .catch((error) => console.log("MongoDB Error:", error));
 
-const PORT = process.env.PORT || 5000;
+const PORT = 5001;
 
 app.listen(PORT, "0.0.0.0", () => {
     console.log(`Server running on port ${PORT}`);
+    console.log("HOST UPDATE ROUTE LOADED");
 });
