@@ -263,3 +263,44 @@ code {
 :root:not([data-theme="dark"]) .admin-dashboard label {
   color: #222222 !important;
 }
+
+/* Property Details Page */
+.property-details-page {
+  min-height: 100vh;
+  padding: 30px 16px;
+  background: #f7f7f7;
+  color: #222;
+}
+
+.property-details-card {
+  background: #ffffff !important;
+  color: #222222 !important;
+}
+
+/* Dark Theme */
+:root[data-theme="dark"] .property-details-page {
+  background: #121212;
+  color: #ffffff;
+}
+
+:root[data-theme="dark"] .property-details-card {
+  background: #242424 !important;
+  color: #ffffff !important;
+}
+
+:root[data-theme="dark"] .property-details-page h1,
+:root[data-theme="dark"] .property-details-page h2,
+:root[data-theme="dark"] .property-details-page h3,
+:root[data-theme="dark"] .property-details-page p,
+:root[data-theme="dark"] .property-details-page label,
+:root[data-theme="dark"] .property-details-page span {
+  color: #ffffff !important;
+}
+
+:root[data-theme="dark"] .property-details-page input,
+:root[data-theme="dark"] .property-details-page select,
+:root[data-theme="dark"] .property-details-page textarea {
+  background: #333333 !important;
+  color: #ffffff !important;
+  border-color: #555555 !important;
+}

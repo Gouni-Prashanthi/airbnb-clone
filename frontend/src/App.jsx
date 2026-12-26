@@ -462,12 +462,7 @@ if (propertyError || !property) {
   };
 
   return (
-    <div className="property-details-page" style={{
-      minHeight: "100vh",
-      backgroundColor: "#f7f7f7",
-      padding: "30px 16px",
-      color: "#222"
-    }}>
+    <div className="property-details-page">
     
       <div style={{
         maxWidth: "1000px",
@@ -515,7 +510,7 @@ if (propertyError || !property) {
           }}
         />
 
-        <div style={{
+        <div className="property-details-card" style={{
           backgroundColor: "white",
           padding: "25px",
           borderRadius: "14px",
@@ -537,7 +532,7 @@ if (propertyError || !property) {
           </h2>
         </div>
 
-        <div style={{
+        <div className="property-details-card"  style={{
           backgroundColor: "white",
           padding: "25px",
           borderRadius: "14px",
@@ -609,7 +604,7 @@ if (propertyError || !property) {
           </button>
         </div>
 
-        <div style={{
+        <div className="property-details-card" style={{
           backgroundColor: "white",
           padding: "25px",
           borderRadius: "14px",
