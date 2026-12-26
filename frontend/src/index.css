@@ -304,3 +304,23 @@ code {
   color: #ffffff !important;
   border-color: #555555 !important;
 }
+
+/* Property Details - Light Theme */
+:root:not([data-theme="dark"]) .property-details-page {
+  background: #f7f7f7 !important;
+  color: #222222 !important;
+}
+
+:root:not([data-theme="dark"]) .property-details-card {
+  background: #ffffff !important;
+  color: #222222 !important;
+}
+
+:root:not([data-theme="dark"]) .property-details-page h1,
+:root:not([data-theme="dark"]) .property-details-page h2,
+:root:not([data-theme="dark"]) .property-details-page h3,
+:root:not([data-theme="dark"]) .property-details-page p,
+:root:not([data-theme="dark"]) .property-details-page label,
+:root:not([data-theme="dark"]) .property-details-page span {
+  color: #222222 !important;
+}
