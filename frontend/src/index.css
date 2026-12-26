@@ -143,3 +143,123 @@ code {
 :root[data-theme="dark"] .search input::placeholder {
   color: #cccccc;
 }
+
+/* My Bookings - Dark Theme */
+:root[data-theme="dark"] .my-bookings-page {
+  background: #121212;
+  color: #ffffff;
+  min-height: 100vh;
+}
+
+:root[data-theme="dark"] .my-bookings-page h1,
+:root[data-theme="dark"] .my-bookings-page h2,
+:root[data-theme="dark"] .my-bookings-page h3,
+:root[data-theme="dark"] .my-bookings-page p {
+  color: #ffffff !important;
+}
+
+:root[data-theme="dark"] .my-bookings-page .card {
+  background: #242424 !important;
+  color: #ffffff !important;
+}
+
+:root[data-theme="dark"] .my-bookings-page a {
+  color: #ff8299 !important;
+}
+
+/* Host Dashboard - Dark Theme */
+:root[data-theme="dark"] .host-dashboard {
+  background: #121212;
+  color: #ffffff;
+  min-height: 100vh;
+}
+
+:root[data-theme="dark"] .host-dashboard h1,
+:root[data-theme="dark"] .host-dashboard h2,
+:root[data-theme="dark"] .host-dashboard h3,
+:root[data-theme="dark"] .host-dashboard p,
+:root[data-theme="dark"] .host-dashboard label {
+  color: #ffffff !important;
+}
+
+:root[data-theme="dark"] .host-dashboard input,
+:root[data-theme="dark"] .host-dashboard textarea {
+  background: #333333;
+  color: #ffffff;
+}
+
+:root[data-theme="dark"] .host-dashboard .host-property-card {
+  background: #242424 !important;
+  color: #ffffff !important;
+}
+
+/* Admin Dashboard - Dark Theme */
+:root[data-theme="dark"] .admin-dashboard {
+  background: #121212;
+  color: #ffffff;
+  min-height: 100vh;
+}
+
+:root[data-theme="dark"] .admin-dashboard h1,
+:root[data-theme="dark"] .admin-dashboard h2,
+:root[data-theme="dark"] .admin-dashboard h3,
+:root[data-theme="dark"] .admin-dashboard h4,
+:root[data-theme="dark"] .admin-dashboard p,
+:root[data-theme="dark"] .admin-dashboard label,
+:root[data-theme="dark"] .admin-dashboard th,
+:root[data-theme="dark"] .admin-dashboard td {
+  color: #ffffff !important;
+}
+
+:root[data-theme="dark"] .admin-dashboard > div {
+  color: #ffffff;
+}
+
+:root[data-theme="dark"] .admin-dashboard .admin-stat-card {
+  background: #242424 !important;
+  color: #ffffff !important;
+}
+
+/* Light Theme - My Bookings */
+:root:not([data-theme="dark"]) .my-bookings-page {
+  background: #ffffff;
+  color: #222222;
+}
+
+:root:not([data-theme="dark"]) .my-bookings-page h1,
+:root:not([data-theme="dark"]) .my-bookings-page h2,
+:root:not([data-theme="dark"]) .my-bookings-page h3,
+:root:not([data-theme="dark"]) .my-bookings-page p {
+  color: #222222 !important;
+}
+
+/* Light Theme - Host Dashboard */
+:root:not([data-theme="dark"]) .host-dashboard {
+  background: #ffffff;
+  color: #222222;
+}
+
+:root:not([data-theme="dark"]) .host-dashboard h1,
+:root:not([data-theme="dark"]) .host-dashboard h2,
+:root:not([data-theme="dark"]) .host-dashboard h3,
+:root:not([data-theme="dark"]) .host-dashboard p,
+:root:not([data-theme="dark"]) .host-dashboard label {
+  color: #222222 !important;
+}
+
+/* Light Theme - Admin Dashboard */
+:root:not([data-theme="dark"]) .admin-dashboard {
+  background: #ffffff;
+  color: #222222;
+}
+
+:root:not([data-theme="dark"]) .admin-dashboard h1,
+:root:not([data-theme="dark"]) .admin-dashboard h2,
+:root:not([data-theme="dark"]) .admin-dashboard h3,
+:root:not([data-theme="dark"]) .admin-dashboard h4,
+:root:not([data-theme="dark"]) .admin-dashboard p,
+:root:not([data-theme="dark"]) .admin-dashboard th,
+:root:not([data-theme="dark"]) .admin-dashboard td,
+:root:not([data-theme="dark"]) .admin-dashboard label {
+  color: #222222 !important;
+}
