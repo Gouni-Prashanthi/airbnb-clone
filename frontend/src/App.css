@@ -570,3 +570,55 @@ html[data-theme="light"] .auth-form h2 {
 html[data-theme="dark"] .auth-form h2 {
   color: #ffffff !important;
 }
+
+/* Authentication pages - Light Mode */
+html[data-theme="light"] .auth-container {
+  background-color: #ffffff;
+  color: #222222;
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+
+html[data-theme="light"] .auth-form {
+  background-color: #ffffff;
+  color: #222222;
+}
+
+html[data-theme="light"] .auth-form h2,
+html[data-theme="light"] .auth-form p {
+  color: #222222;
+}
+
+/* Authentication pages - Dark Mode */
+html[data-theme="dark"] .auth-container {
+  background-color: #121212;
+  color: #ffffff;
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+
+html[data-theme="dark"] .auth-form {
+  background-color: #1f1f1f;
+  color: #ffffff;
+  border-color: #444444;
+  box-shadow: 0 4px 15px #000000;
+}
+
+html[data-theme="dark"] .auth-form h2,
+html[data-theme="dark"] .auth-form p {
+  color: #ffffff;
+}
+
+html[data-theme="dark"] .auth-form input {
+  background-color: #2b2b2b;
+  color: #ffffff;
+  border-color: #555555;
+}
+
+html[data-theme="dark"] .auth-form input::placeholder {
+  color: #bbbbbb;
+}
+
+html[data-theme="dark"] .auth-form a {
+  color: #ff6b91;
+}
