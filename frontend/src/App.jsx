@@ -10,10 +10,10 @@ import {
 
 import Login from "./components/Login";
 import Signup from "./components/Signup";
-import AdminDashboard from "./AdminDashboard";
 import "./App.css";
 import PropertyMap from "./PropertyMap";
-import HostDashboard from "./HostDashboard";
+const AdminDashboard = React.lazy(() => import("./AdminDashboard"));
+const HostDashboard = React.lazy(() => import("./HostDashboard"));
 
 const API_URL = import.meta.env.VITE_API_URL;
 
@@ -197,12 +197,15 @@ useEffect(() => {
   )}
   {displayedProperties.map((property) => (
     <div className="card" key={property._id}>
+
       <img
-  src={property.image || (property.name === "Luxury Villa" ? "https://images.unsplash.com/photo-1613490493576-7fde63acd811" : "")}
+  src={property.image || (property.name === "Luxury Villa" ? "https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=800&q=75" : "")}
   alt={property.name}
-  loading="lazy"
+  loading={property.name === "Beautiful Home" ? "eager" : "lazy"}
+  fetchPriority={property.name === "Beautiful Home" ? "high" : "auto"}
   decoding="async"
 />
+      
       
 
       <button
@@ -374,27 +377,36 @@ if (propertyError || !property) {
     try {
       setBookingLoading(true);
 
-      const response = await fetch(
-        `${API_URL}/api/bookings/create`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`
-          },
-          body: JSON.stringify({
-            propertyId: property._id,
-            propertyName: property.name,
-            location: property.location,
-            checkIn,
-            checkOut,
-            guests: Number(guests),
-            totalPrice
-          })
-        }
-      );
+      console.log("Booking Data:", {
+        propertyId: property._id,
+        checkIn,
+        checkOut,
+        guests: Number(guests)
+      });
 
-      const data = await response.json();
+console.log("Property ID:", property?._id);
+console.log("Check-in:", checkIn);
+console.log("Check-out:", checkOut);
+console.log("Guests:", guests);
+
+      const response = await fetch(
+  `${API_URL}/api/bookings/create`,
+  {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`
+    },
+    body: JSON.stringify({
+      propertyId: property._id,
+      checkIn,
+      checkOut,
+      guests: Number(guests)
+    })
+  }
+);
+
+const data = await response.json();
 
       if (!response.ok) {
         throw new Error(data.message || "Booking failed.");
@@ -498,7 +510,7 @@ if (propertyError || !property) {
         </div>
 
         <img
-          src={property.image || (property.name === "Luxury Villa" ? "https://images.unsplash.com/photo-1613490493576-7fde63acd811" : "")}
+          src={property.image || (property.name === "Luxury Villa" ? "https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=800&q=75" : "")}
           alt={property.name}
           loading="lazy"
           decoding="async"
@@ -1078,23 +1090,25 @@ function App() {
   }, [theme]);
   return (
     <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<Home theme={theme} setTheme={setTheme} />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/signup" element={<Signup />} />
-        <Route path="/property/:id" element={<PropertyDetails />} />
-        <Route path="/my-bookings" element={<MyBookings />} />
-        <Route path="/profile" element={<Profile />} />
-        <Route
-  path="/admin"
-  element={
-    JSON.parse(localStorage.getItem("user") || "null")?.role === "admin"
-      ? <AdminDashboard />
-      : <Navigate to="/login" />
-  }
-/>
-        <Route path="/host" element={<HostDashboard />} />
-      </Routes>
+      <React.Suspense fallback={<p>Loading page...</p>}>
+  <Routes>
+    <Route path="/" element={<Home theme={theme} setTheme={setTheme} />} />
+    <Route path="/login" element={<Login />} />
+    <Route path="/signup" element={<Signup />} />
+    <Route path="/property/:id" element={<PropertyDetails />} />
+    <Route path="/my-bookings" element={<MyBookings />} />
+    <Route path="/profile" element={<Profile />} />
+    <Route
+      path="/admin"
+      element={
+        JSON.parse(localStorage.getItem("user") || "null")?.role === "admin"
+          ? <AdminDashboard />
+          : <Navigate to="/login" />
+      }
+    />
+    <Route path="/host" element={<HostDashboard />} />
+  </Routes>
+</React.Suspense>
     </BrowserRouter>
   );
 }

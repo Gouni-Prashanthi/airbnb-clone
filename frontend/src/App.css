@@ -562,3 +562,11 @@ body {
 :root:not([data-theme="dark"]) .profile-container h1 {
   color: #000000 !important;
 }
+
+html[data-theme="light"] .auth-form h2 {
+  color: #222222 !important;
+}
+
+html[data-theme="dark"] .auth-form h2 {
+  color: #ffffff !important;
+}
